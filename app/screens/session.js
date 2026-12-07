@@ -29,7 +29,7 @@ export function sessionScreen() {
     mount(body, h('div', { class: 'card summary' },
       h('h2', {}, '今天完成了'),
       h('p', {}, `複習 ${reviewed} 個・新學 ${learned} 個・答錯 ${wrong} 次`),
-      h('a', { class: 'primary big-button', href: '#/' }, '回首頁')));
+      h('div', { class: 'actions' }, h('a', { class: 'primary main big-button', href: '#/' }, '回首頁'))));
   }
 
   function show() {

@@ -4,7 +4,7 @@ import { state } from '../state.js';
 import { h } from '../ui/dom.js';
 import { play, playButton } from '../ui/player.js';
 import { rubyText } from '../ui/ruby.js';
-import { continueButton, speakQuestion } from './common.js';
+import { actionBar, barPlayButton, continueButton, speakQuestion } from './common.js';
 
 function grammarNotes(s) {
   const patterns = (s.grammar ?? []).map((id) => state.content.grammar.find((g) => g.id === id)).filter(Boolean);
@@ -34,21 +34,23 @@ function makeSpeakCard(tagIntro) {
         previousLine(item),
         h('div', { class: 'jp' }, rubyText(s.text, { size: 'big' })),
         h('p', { class: 'zh big' }, s.zh),
-        playButton(s.audio),
         grammarNotes(s),
-        continueButton(() => done(), '知道了'));
+        actionBar(barPlayButton(s.audio), continueButton(() => done(), '知道了')));
     },
 
     renderQuestion(item, done) {
       const s = item.data;
       if (item.prev) play(item.prev.audio);
+      const bar = actionBar();
       return h('div', { class: 'card' },
         previousLine(item),
         speakQuestion({
           prompt: h('div', {}, h('p', { class: 'tag' }, '用日文說：'), h('p', { class: 'zh big' }, s.zh)),
-          answer: () => h('div', {}, h('div', { class: 'jp' }, rubyText(s.text, { size: 'big' })), playButton(s.audio, '🔁 再聽一次'), grammarNotes(s)),
+          answer: () => h('div', {}, h('div', { class: 'jp' }, rubyText(s.text, { size: 'big' })), grammarNotes(s)),
           audio: s.audio,
-        }, done));
+          bar,
+        }, done),
+        bar);
     },
   };
 }

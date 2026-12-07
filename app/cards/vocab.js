@@ -4,7 +4,7 @@ import { state } from '../state.js';
 import { h } from '../ui/dom.js';
 import { play, playButton } from '../ui/player.js';
 import { rubyText } from '../ui/ruby.js';
-import { choiceQuestion, continueButton } from './common.js';
+import { actionBar, barPlayButton, choiceQuestion, continueButton } from './common.js';
 
 function details(v) {
   return h('div', { class: 'details' },
@@ -23,22 +23,22 @@ export const vocabCard = {
       h('p', { class: 'tag' }, '新單字'),
       h('div', { class: 'jp' }, rubyText(v.text, { size: 'big' })),
       h('p', { class: 'zh big' }, v.zh),
-      playButton(v.audio),
       details(v),
-      continueButton(() => done(), '知道了'));
+      actionBar(barPlayButton(v.audio), continueButton(() => done(), '知道了')));
   },
 
   renderQuestion(item, done) {
     const v = item.data;
     const listenOnly = Math.random() < 0.5;
     play(v.audio);
-    const choices = meaningChoices(item, state.items);
+    const bar = actionBar(barPlayButton(v.audio, '🔁 再聽一次'));
     return h('div', { class: 'card' },
       h('p', { class: 'tag' }, listenOnly ? '聽聽看，這是什麼意思？' : '這是什麼意思？'),
       listenOnly ? '' : h('div', { class: 'jp' }, rubyText(v.text, { size: 'big' })),
-      playButton(v.audio, '🔁 再聽一次'),
-      choiceQuestion(choices, done, {
+      choiceQuestion(meaningChoices(item, state.items), done, {
+        bar,
         afterAnswer: () => h('div', {}, listenOnly ? h('div', { class: 'jp' }, rubyText(v.text, { size: 'big' })) : '', details(v)),
-      }));
+      }),
+      bar);
   },
 };
