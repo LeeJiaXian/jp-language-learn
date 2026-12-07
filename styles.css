@@ -1,0 +1,93 @@
+/* 手機直式優先。三層顯示（需求 3）的排版在「ruby-line」一節，切片 1 實機看過再調。 */
+:root {
+  --bg: #f6f4ef;
+  --card: #fff;
+  --ink: #1f2a44;
+  --muted: #6b7280;
+  --accent: #c0392b;
+  --ok: #1e8449;
+  --ng: #c0392b;
+  --line: #e2ded4;
+  font-family: system-ui, "Noto Sans TC", "Noto Sans JP", sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+main { max-width: 34rem; margin: 0 auto; padding: 1rem; }
+h1 { font-size: 1.4rem; margin: .5rem 0 1rem; }
+a { color: var(--ink); }
+button, .big-button {
+  font: inherit; font-size: 1.05rem; padding: .7rem 1.1rem; border-radius: .6rem;
+  border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer;
+}
+.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+.big-button { display: block; text-align: center; text-decoration: none; padding: 1rem; font-size: 1.2rem; margin: 1rem 0; }
+.hint { color: var(--muted); font-size: .9rem; }
+.tag { color: var(--muted); font-size: .9rem; margin: 0 0 .5rem; }
+
+/* 首頁 */
+.home .today { background: var(--card); border-radius: .8rem; padding: 1rem; border: 1px solid var(--line); }
+.home nav { display: flex; gap: 1.5rem; margin: 1.5rem 0; }
+.backup-line { font-size: .85rem; color: var(--muted); }
+.backup-line.warn { color: var(--accent); font-weight: bold; }
+.done { font-size: 1.1rem; }
+
+/* 練習畫面 */
+.session header { display: flex; align-items: center; gap: .6rem; padding: .5rem 1rem; position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--line); z-index: 1; }
+.session header .status { flex: 1; font-weight: bold; }
+.session header .speed { font-size: .9rem; padding: .4rem .7rem; }
+.session header .end { color: var(--muted); }
+.card { background: var(--card); border-radius: .8rem; padding: 1.2rem 1rem; border: 1px solid var(--line); display: flex; flex-direction: column; gap: .8rem; align-items: flex-start; }
+.card > button, .card .primary { align-self: stretch; }
+.zh { margin: 0; }
+.zh.big { font-size: 1.25rem; }
+.context { background: var(--bg); padding: .6rem .8rem; border-radius: .5rem; margin: 0; }
+.example, .prev { border-left: 3px solid var(--line); padding-left: .7rem; display: flex; flex-direction: column; gap: .3rem; align-items: flex-start; }
+.details { display: flex; flex-direction: column; gap: .7rem; width: 100%; }
+.grammar p { margin: .2rem 0; font-size: .9rem; color: var(--muted); }
+.grammar .pattern { color: var(--ink); }
+.play { font-size: .95rem; padding: .5rem .9rem; }
+.kana-big { font-size: 5rem; line-height: 1.1; }
+.romaji-big { font-size: 1.6rem; margin: 0; color: var(--muted); }
+
+.choices-wrap { width: 100%; }
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.choice { font-size: 1.2rem; min-height: 3.2rem; }
+.choice.right { border-color: var(--ok); background: #e8f6ee; }
+.choice.wrong { border-color: var(--ng); background: #fbeaea; }
+.feedback { display: flex; flex-direction: column; gap: .7rem; margin-top: .8rem; }
+.feedback:empty { display: none; }
+.ok { color: var(--ok); font-weight: bold; margin: 0; }
+.ng { color: var(--ng); font-weight: bold; margin: 0; }
+.speak, .answer { display: flex; flex-direction: column; gap: .7rem; width: 100%; }
+.grade { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.grade-ok { border-color: var(--ok); }
+.grade-ng { border-color: var(--ng); }
+.summary { align-items: stretch; text-align: center; }
+
+/* 三層顯示：上注音、中本文、下羅馬拼音（一拍一格） */
+.ruby-line { display: inline-flex; flex-wrap: wrap; align-items: flex-end; row-gap: .4rem; }
+.ruby-line .seg { display: inline-flex; flex-direction: column; align-items: center; }
+.ruby-line .furi { font-size: .5em; line-height: 1.2; min-height: 1.2em; color: var(--muted); }
+.ruby-line:not(.has-furi) .furi { display: none; }
+.ruby-line .base { font-size: 1em; line-height: 1.3; }
+.ruby-line .roma { display: flex; gap: .15em; font-size: .45em; line-height: 1.3; color: var(--accent); min-height: 1.3em; }
+.ruby-line.no-romaji .roma { display: none; }
+.ruby-line .cell { min-width: 1.6em; text-align: center; }
+.ruby-line .cell.hidden { visibility: hidden; }
+.ruby-line .seg.kanji .roma { justify-content: center; }
+.ruby-line { font-size: 1.5rem; }
+.ruby-line.big { font-size: 2.2rem; }
+
+/* 設定、備份 */
+.settings header, .backup header { display: flex; align-items: baseline; gap: 1rem; }
+.field { display: flex; align-items: center; gap: .6rem; margin: 1rem 0; }
+.field span:first-child { flex: 1; }
+.field input { width: 5rem; font-size: 1.1rem; padding: .4rem; }
+.projection { background: var(--card); padding: .8rem; border-radius: .6rem; border: 1px solid var(--line); }
+.backup button { display: block; width: 100%; margin: .7rem 0; }
+.message { min-height: 1.5em; }
+
+/* 更新提示 */
+.update-banner { position: fixed; left: 1rem; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom)); background: var(--accent); color: #fff; border: none; z-index: 10; box-shadow: 0 2px 8px #0003; }
