@@ -22,6 +22,16 @@ export function sessionScreen() {
     h('header', {}, status, speedToggle(), h('a', { class: 'end', href: '#/' }, '結束')),
     body);
 
+  // 底部按鈕列的高度會變（選項、繼續鍵），內容區的底部留白跟著調整，避免被擋住
+  const barObserver = new ResizeObserver((entries) => {
+    for (const e of entries) body.style.paddingBottom = `${e.target.offsetHeight + 16}px`;
+  });
+  const watchBar = (view) => {
+    barObserver.disconnect();
+    const bar = view.querySelector('.actions');
+    if (bar) barObserver.observe(bar);
+  };
+
   function finish() {
     stop();
     const { reviewed, learned, wrong } = session.stats;
@@ -30,6 +40,7 @@ export function sessionScreen() {
       h('h2', {}, '今天完成了'),
       h('p', {}, `複習 ${reviewed} 個・新學 ${learned} 個・答錯 ${wrong} 次`),
       h('div', { class: 'actions' }, h('a', { class: 'primary main big-button', href: '#/' }, '回首頁'))));
+    watchBar(body);
   }
 
   function show() {
@@ -45,6 +56,7 @@ export function sessionScreen() {
         show();
       });
     mount(body, view);
+    watchBar(view);
     window.scrollTo(0, 0);
   }
 

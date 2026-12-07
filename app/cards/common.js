@@ -25,7 +25,8 @@ export function barPlayButton(file, label = '▶ 播放') {
 }
 
 /**
- * 4 選 1：選了之後標出對錯、可選擇播放音檔，再在底部列顯示「繼續」。
+ * 4 選 1：選項放在底部列（拇指範圍內），選了之後標出對錯、可選擇播放音檔，再在底部列顯示「繼續」。
+ * 回傳要放在卡片內容區的回饋區塊（答對／答錯、補充說明）。
  * @param {Array<{label: string, correct: boolean}>} choices
  * @param {(correct: boolean) => void} done
  * @param {{bar: HTMLElement, afterAnswer?: (correct: boolean) => Node | null, audio?: string, lang?: string}} opts
@@ -43,7 +44,7 @@ export function choiceQuestion(choices, done, { bar, afterAnswer, audio, lang })
       if (!c.correct) buttons[i].classList.add('wrong');
       if (audio) {
         play(audio);
-        if (!bar.querySelector('.bar-play')) bar.prepend(barPlayButton(audio));
+        if (!bar.querySelector('.bar-play')) bar.append(barPlayButton(audio));
       }
       feedback.replaceChildren(
         h('p', { class: c.correct ? 'ok' : 'ng' }, c.correct ? '答對了' : '答錯了'),
@@ -52,7 +53,10 @@ export function choiceQuestion(choices, done, { bar, afterAnswer, audio, lang })
       bar.append(continueButton(() => done(c.correct)));
     },
   }, c.label));
-  return h('div', { class: 'choices-wrap' }, h('div', { class: 'choices' }, buttons), feedback);
+  // 選項文字長（例如整句中文）就一列一個，免得擠成兩欄
+  const long = choices.some((c) => [...c.label].length > 8);
+  bar.prepend(h('div', { class: long ? 'choices single' : 'choices' }, buttons));
+  return feedback;
 }
 
 /**

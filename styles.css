@@ -41,7 +41,7 @@ button, .big-button {
 .card { background: var(--card); border-radius: .8rem; padding: 1.2rem 1rem; border: 1px solid var(--line); display: flex; flex-direction: column; gap: .8rem; align-items: flex-start; }
 .card > button, .card .primary { align-self: stretch; }
 /* 單手操作：播放與主要按鈕固定在畫面底部，內容留出底部空間不被擋住 */
-.card-area { padding-bottom: 11rem; }
+.card-area { padding-bottom: 11rem; } /* 實際值由 session.js 依底部列高度設定 */
 .actions {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
   display: flex; flex-wrap: wrap; gap: .6rem;
@@ -52,6 +52,7 @@ button, .big-button {
 .actions > * { flex: 1 1 0; min-height: 3.6rem; font-size: 1.15rem; margin: 0; }
 .actions > .main { flex-grow: 2; }
 .actions:has(.grade-ok) > .bar-play { flex-basis: 100%; min-height: 3rem; }
+.actions > .choices { flex: 1 1 100%; min-height: 0; }
 @media (min-width: 40rem) { .actions { left: 50%; right: auto; width: 34rem; transform: translateX(-50%); } }
 .zh { margin: 0; }
 .zh.big { font-size: 1.25rem; }
@@ -66,12 +67,13 @@ button, .big-button {
 .kana-example .ruby-line.big { font-size: 3rem; }
 .romaji-big { font-size: 1.6rem; margin: 0; color: var(--muted); }
 
-.choices-wrap { width: 100%; }
 .choices { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
-.choice { font-size: 1.2rem; min-height: 3.2rem; }
+.choices.single { grid-template-columns: 1fr; }
+.choice { font-size: 1.2rem; min-height: 3.4rem; }
+.choices.single .choice { font-size: 1.05rem; min-height: 3rem; text-align: left; }
 .choice.right { border-color: var(--ok); background: #e8f6ee; }
 .choice.wrong { border-color: var(--ng); background: #fbeaea; }
-.feedback { display: flex; flex-direction: column; gap: .7rem; margin-top: .8rem; }
+.feedback { display: flex; flex-direction: column; gap: .7rem; width: 100%; }
 .feedback:empty { display: none; }
 .ok { color: var(--ok); font-weight: bold; margin: 0; }
 .ng { color: var(--ng); font-weight: bold; margin: 0; }
