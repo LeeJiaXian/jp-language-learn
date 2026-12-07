@@ -36,6 +36,7 @@ export function choiceQuestion(choices, done, { bar, afterAnswer, audio, lang })
   const feedback = h('div', { class: 'feedback' });
   const buttons = choices.map((c, i) => h('button', {
     class: 'choice', type: 'button', lang,
+    'data-correct': c.correct, // 給無頭瀏覽器實測（smoke.js）依正解作答用
     onclick: () => {
       for (const b of buttons) b.disabled = true;
       buttons.forEach((b, j) => {
