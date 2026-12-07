@@ -1,4 +1,5 @@
-// 選擇題的選項（4 選 1）。rng 可注入，方便測試。
+// 選擇題的選項。rng 可注入，方便測試。
+import { readingText } from '../../shared/kana.js';
 
 export function shuffle(list, rng = Math.random) {
   const a = [...list];
@@ -92,4 +93,39 @@ export function meaningChoices(item, pool, rng = Math.random) {
   ];
   const distractors = pickDistinct(item.data.zh, tiers, (x) => x.data.zh, 3, rng);
   return shuffle([item, ...distractors], rng).map((x) => ({ label: x.data.zh, correct: x.id === item.id }));
+}
+
+/**
+ * 聽辨題（需求 8）：隨機播放一組詞的其中一個，從兩個寫法選出聽到的。
+ * 選項只顯示假名（不顯示漢字），才是真的靠耳朵分辨。
+ * @param {{data: {pair: Array<{text, zh, audio}>}}} item
+ * @returns {{target: {text, zh, audio}, choices: Array<{label, zh, correct}>}}
+ */
+export function listeningChoices(item, rng = Math.random) {
+  const pair = item.data.pair;
+  const targetIndex = rng() < 0.5 ? 0 : 1;
+  const choices = shuffle(pair.map((p, i) => ({ label: readingText(p.text), zh: p.zh, correct: i === targetIndex })), rng);
+  return { target: pair[targetIndex], choices };
+}
+
+// 助詞讀音卡的錯誤選項：照字面唸（D-033）
+const PARTICLE_LITERAL = { 'p-wa': 'ha', 'p-e': 'he', 'p-o': 'wo' };
+
+/**
+ * 特殊假名卡（っ、ッ、ー、助詞）的出題（D-033）。音檔只唸例字。
+ *   - 促音、長音：從「有／沒有這一拍」兩個寫法選出聽到的（例字拿掉這個假名當對照）
+ *   - 助詞：選出例句裡那個字唸什麼（wa／ha）
+ * 其他假名回傳 null（照一般假名卡出題）。
+ * @returns {{mode: 'contrast' | 'particle', choices: Array<{label, correct}>} | null}
+ */
+export function specialKanaChoices(kana, rng = Math.random) {
+  if (kana.category === 'sokuon' || kana.category === 'chouon') {
+    const word = readingText(kana.example);
+    const without = word.split(kana.kana).join('');
+    return { mode: 'contrast', choices: shuffle([{ label: word, correct: true }, { label: without, correct: false }], rng) };
+  }
+  if (kana.category === 'particle') {
+    return { mode: 'particle', choices: shuffle([{ label: kana.romaji, correct: true }, { label: PARTICLE_LITERAL[kana.id], correct: false }], rng) };
+  }
+  return null;
 }

@@ -4,10 +4,12 @@ import { state } from '../state.js';
 import { h } from '../ui/dom.js';
 import { play, playButton } from '../ui/player.js';
 import { rubyText } from '../ui/ruby.js';
+import { swatch } from '../ui/visual.js';
 import { actionBar, barPlayButton, choiceQuestion, continueButton } from './common.js';
 
 function details(v) {
   return h('div', { class: 'details' },
+    swatch(v.swatch),
     h('p', { class: 'context' }, v.context),
     ...v.examples.map((ex) => h('div', { class: 'example' },
       rubyText(ex.text),

@@ -1,11 +1,11 @@
 // App 的共用狀態：內容、假名索引、學習紀錄、設定。畫面只透過這裡讀寫。
 import { createKanaIndex } from '../shared/kana.js';
-import { buildPathItems } from './engine/items.js';
+import { buildPathItems, hasAudio } from './engine/items.js';
 import { isMastered } from './engine/srs.js';
 import { CARD_TYPES } from './cards/registry.js';
 import { openDb } from './storage/db.js';
 
-export const DEFAULT_SETTINGS = { newPerDay: 6, timeLimitMin: 10, speed: 1 };
+export const DEFAULT_SETTINGS = { newPerDay: 6, timeLimitMin: 10, speed: 1, shadowMultiplier: 1.5 };
 
 export const state = {
   content: null,
@@ -26,7 +26,7 @@ export async function loadState() {
   state.content = await res.json();
   state.kanaIndex = createKanaIndex(state.content.kana);
   // 還沒有音檔的項目（例如還沒補例字的假名）先不排進學習，等之後的版本補上
-  state.items = buildPathItems(state.content, new Set(Object.keys(CARD_TYPES))).filter((item) => item.data?.audio);
+  state.items = buildPathItems(state.content, new Set(Object.keys(CARD_TYPES))).filter(hasAudio);
   state.allItems = buildPathItems(state.content);
   state.db = await openDb();
   state.progress = new Map((await state.db.allProgress()).map((p) => [p.id, p]));

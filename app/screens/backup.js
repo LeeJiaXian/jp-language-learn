@@ -3,6 +3,7 @@ import { createBackup, readBackup } from '../engine/backup.js';
 import { localDate } from '../engine/dates.js';
 import { markExported, restoreBackup, state } from '../state.js';
 import { h } from '../ui/dom.js';
+import { withTabBar } from '../ui/tabbar.js';
 
 function download(filename, text) {
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
@@ -41,12 +42,12 @@ export function backupScreen() {
     }
   });
 
-  return h('main', { class: 'backup' },
-    h('header', {}, h('a', { href: '#/' }, '← 首頁'), h('h1', {}, '備份')),
+  return withTabBar('settings', h('main', { class: 'backup' },
+    h('header', {}, h('a', { href: '#/settings' }, '← 設定'), h('h1', {}, '備份')),
     h('p', {}, `學習紀錄只存在這支手機上，目前 ${state.progress.size} 筆。`),
     h('button', { class: 'primary', type: 'button', onclick: exportNow }, '匯出備份'),
     h('button', { type: 'button', onclick: () => fileInput.click() }, '從備份還原'),
     fileInput,
     message,
-    h('p', { class: 'hint' }, state.lastExportAt ? `上次匯出：${formatTime(state.lastExportAt)}` : '還沒匯出過'));
+    h('p', { class: 'hint' }, state.lastExportAt ? `上次匯出：${formatTime(state.lastExportAt)}` : '還沒匯出過')));
 }

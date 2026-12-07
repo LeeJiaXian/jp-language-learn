@@ -24,3 +24,13 @@ export function buildDisplay(text, kanaIndex, isKanaMastered) {
   }));
   return { segments, showRomaji };
 }
+
+/**
+ * 拍數圓點（D-031）：把讀音切成拍，例如 ビール → ['ビ', 'ー', 'ル']。聽辨題與特殊假名卡顯示用。
+ * @returns {string[]}
+ */
+export function moraeOf(text, kanaIndex) {
+  const parsed = parseRuby(text, kanaIndex);
+  if (parsed.errors.length > 0) throw new Error(`讀音格式錯誤「${text}」：${parsed.errors.join('；')}`);
+  return parsed.morae.map((m) => m.kana);
+}

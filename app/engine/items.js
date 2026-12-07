@@ -38,3 +38,12 @@ export function buildPathItems(content, supportedTypes) {
   }
   return items;
 }
+
+/**
+ * 有音檔才排進每日學習（D-026）。聽辨題的音檔在兩個詞上，兩個都要有。
+ * @param {{type: string, data: object}} item
+ */
+export function hasAudio(item) {
+  if (item.type === 'listening') return (item.data?.pair ?? []).length > 0 && item.data.pair.every((p) => p.audio);
+  return Boolean(item.data?.audio);
+}

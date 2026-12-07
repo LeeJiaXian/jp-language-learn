@@ -18,19 +18,43 @@ async function sourceOf(file) {
   return blobUrls.get(file);
 }
 
+// playToEnd 等待中的那一個：播完、被停掉或被別的播放取代時通知
+let pendingEnd = null;
+function settle(ended) {
+  const resolve = pendingEnd;
+  pendingEnd = null;
+  resolve?.({ ended, duration: audio.duration });
+}
+audio.addEventListener('ended', () => settle(true));
+
+/** @returns {Promise<boolean>} 是否開始播放 */
 export async function play(file) {
-  if (!file) return;
+  if (!file) return false;
+  settle(false);
   lastFile = file;
   const mine = ++token;
   try {
     const src = await sourceOf(file);
-    if (mine !== token) return; // 已經改播別的
+    if (mine !== token) return false; // 已經改播別的
     audio.src = src;
     audio.playbackRate = state.settings.speed;
     await audio.play();
+    return mine === token;
   } catch (err) {
     console.warn('播放失敗', file, err); // 例如使用者還沒互動時瀏覽器拒絕自動播放
+    return false;
   }
+}
+
+/**
+ * 播放並等到播完（自由練習、跟讀用）。被停掉或改播別的時 ended 為 false。
+ * @returns {Promise<{ended: boolean, duration: number}>} duration 是音檔原始長度（秒）
+ */
+export async function playToEnd(file) {
+  const started = await play(file);
+  if (!started) return { ended: false, duration: 0 };
+  if (audio.ended) return { ended: true, duration: audio.duration };
+  return new Promise((resolve) => { pendingEnd = resolve; });
 }
 
 export function replay() {
@@ -40,6 +64,7 @@ export function replay() {
 export function stop() {
   token += 1;
   audio.pause();
+  settle(false);
 }
 
 /** ▶ 按鈕 */
