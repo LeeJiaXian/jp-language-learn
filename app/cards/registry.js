@@ -2,6 +2,7 @@
 // 沒登記的題型不會被排進每日學習（例如切片 2 才做的告示卡、聽辨題）。
 import { dialogueThemCard } from './dialogue-them.js';
 import { kanaCard } from './kana.js';
+import { priceCard } from './price.js';
 import { dialogueMeCard, sentenceCard } from './sentence.js';
 import { vocabCard } from './vocab.js';
 
@@ -11,4 +12,5 @@ export const CARD_TYPES = {
   sentence: sentenceCard,
   'dialogue-me': dialogueMeCard,
   'dialogue-them': dialogueThemCard,
+  price: priceCard,
 };

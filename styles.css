@@ -66,6 +66,7 @@ button, .big-button {
 .kana-example .label { font-size: 1rem; color: var(--muted); }
 .kana-example .ruby-line.big { font-size: 3rem; }
 .romaji-big { font-size: 1.6rem; margin: 0; color: var(--muted); }
+.price-big { font-size: 2.4rem; font-weight: 700; margin: .2rem 0 .6rem; }
 
 .choices { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
 .choices.single { grid-template-columns: 1fr; }

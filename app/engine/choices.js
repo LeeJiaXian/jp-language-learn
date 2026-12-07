@@ -49,6 +49,34 @@ export function kanaChoices(kana, kanaData, mode, rng = Math.random) {
   return shuffle([kana, ...distractors], rng).map((k) => ({ kanaId: k.id, label: label(k), correct: k.id === kana.id }));
 }
 
+// 價錢題的錯誤選項範圍：旅途常見 100～10,000 円，再留 ×10 的空間
+const PRICE_MIN = 100;
+const PRICE_MAX = 100000;
+// 百、千有音變而容易聽混的數字（さんびゃく／ろっぴゃく／はっぴゃく、さんぜん／はっせん）
+const SOUND_CHANGE_DIGITS = [3, 6, 8];
+
+/**
+ * 價錢聽力題的選項（需求 15、D-030）。錯誤選項依優先順序：
+ *   1. 位數錯：×10、÷10（800 → 8,000、80 不在範圍內就略過）
+ *   2. 音變易混：任一位的 3／6／8 互換（800 → 600、300；1,800 → 1,600）
+ *   3. 最高位 ±1（800 → 700、900）
+ *   4. 保底：×100、÷100
+ * 只取 100～100,000 的整數。
+ * @returns {Array<{amount: number, correct: boolean}>} 畫面上的文字由卡片用 formatYen 產生
+ */
+export function priceChoices(amount, rng = Math.random) {
+  const digits = String(amount).split('').map(Number);
+  const withDigit = (i, d) => Number(digits.map((x, j) => (j === i ? d : x)).join(''));
+  const tiers = [
+    [amount * 10, amount / 10],
+    digits.flatMap((d, i) => (SOUND_CHANGE_DIGITS.includes(d) ? SOUND_CHANGE_DIGITS.filter((x) => x !== d).map((x) => withDigit(i, x)) : [])),
+    [digits[0] - 1, digits[0] + 1].filter((d) => d >= 1 && d <= 9).map((d) => withDigit(0, d)),
+    [amount * 100, amount / 100],
+  ].map((tier) => tier.filter((n) => Number.isInteger(n) && n >= PRICE_MIN && n <= PRICE_MAX));
+  const distractors = pickDistinct(String(amount), tiers, String, 3, rng);
+  return shuffle([amount, ...distractors], rng).map((n) => ({ amount: n, correct: n === amount }));
+}
+
 /**
  * 意思的選項：干擾項優先取同單位、同題型的中文，再取其他項目。
  * @param {{id, type, unitId, data: {zh}}} item

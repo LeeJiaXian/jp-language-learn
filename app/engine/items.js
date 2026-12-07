@@ -1,9 +1,9 @@
 // 把建置出的內容（data/content.json）攤平成「學習路徑上依序排列的項目」。
-// 單位內順序：假名 → 單字 → 句型例句 → 對話 → 告示 → 聽辨題。
+// 單位內順序：假名 → 單字 → 句型例句 → 對話 → 告示 → 聽辨題 → 價錢題。
 //
 // 內容格式（由 content-tools/build.js 產生）：
 //   { version, kana: { kana: [...], confusables }, grammar: [...], path: [unitId],
-//     units: { [unitId]: { id, kind, title, description?, kana?, vocab?, sentences?, dialogues?, signs?, listening? } } }
+//     units: { [unitId]: { id, kind, title, description?, kana?, vocab?, sentences?, dialogues?, signs?, listening?, prices? } } }
 
 /**
  * @param {object} content
@@ -34,6 +34,7 @@ export function buildPathItems(content, supportedTypes) {
     }
     for (const s of unit.signs ?? []) push({ id: s.id, type: 'sign', unitId, data: s });
     for (const l of unit.listening ?? []) push({ id: l.id, type: 'listening', unitId, data: l });
+    for (const p of unit.prices ?? []) push({ id: p.id, type: 'price', unitId, data: p });
   }
   return items;
 }
