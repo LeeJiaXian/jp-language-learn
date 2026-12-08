@@ -15,8 +15,9 @@ export function shadowGapMs(durationSec, speed, multiplier) {
 
 /**
  * 情境頁的分頁與播放清單：單字（含例句）、句子、對話、告示、價錢。沒有內容的分頁不列出。
- * @returns {Array<{key, title, entries: Array<{text, zh, audio, speaker?, sub?: boolean, heading?: string, swatch?, style?}>}>}
- *   sub：單字的例句（縮排顯示）；heading：對話標題，放在該段第一句
+ * @returns {Array<{key, title, entries: Array<{text, zh, audio, speaker?, sub?: boolean, heading?: string, swatch?, style?, showable?: boolean}>}>}
+ *   sub：單字的例句（縮排顯示）；heading：對話標題，放在該段第一句；
+ *   showable：可以開全螢幕指讀卡（D-036，句子與對話我方句）
  */
 export function practiceTabs(unit) {
   const tabs = [
@@ -28,12 +29,13 @@ export function practiceTabs(unit) {
         ...v.examples.map((ex) => ({ text: ex.text, zh: ex.zh, audio: ex.audio, sub: true })),
       ]),
     },
-    { key: 'sentences', title: '句子', entries: (unit.sentences ?? []).map((s) => ({ text: s.text, zh: s.zh, audio: s.audio })) },
+    { key: 'sentences', title: '句子', entries: (unit.sentences ?? []).map((s) => ({ text: s.text, zh: s.zh, audio: s.audio, showable: true })) },
     {
       key: 'dialogues',
       title: '對話',
       entries: (unit.dialogues ?? []).flatMap((d) => d.lines.map((line, i) => ({
         text: line.text, zh: line.zh, audio: line.audio, speaker: line.speaker, heading: i === 0 ? d.title : undefined,
+        showable: line.speaker === 'me',
       }))),
     },
     { key: 'signs', title: '告示', entries: (unit.signs ?? []).map((s) => ({ text: s.text, zh: s.zh, audio: s.audio, style: s.style })) },

@@ -210,3 +210,14 @@ button, .big-button {
 .kana-cell.empty { border: none; }
 .kana-cell:disabled { opacity: .35; }
 .player .actions > * { white-space: nowrap; font-size: 1.05rem; padding-left: .4rem; padding-right: .4rem; }
+
+/* 全螢幕指讀卡（D-036）：日文放大給店員看，按鈕在底部 */
+body.showcard-open { overflow: hidden; }
+.showcard {
+  position: fixed; inset: 0; z-index: 8; background: var(--card); overflow-y: auto;
+  padding: calc(1.5rem + env(safe-area-inset-top)) 1.2rem calc(7rem + env(safe-area-inset-bottom));
+}
+.showcard-body { min-height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 1.5rem; }
+.showcard .ruby-line.big { font-size: 2.5rem; row-gap: .8rem; }
+.showcard .zh { font-size: 1rem; color: var(--muted); margin: 0; }
+.entry-foot .show-btn { white-space: nowrap; }

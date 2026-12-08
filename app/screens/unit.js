@@ -1,10 +1,11 @@
 // 情境頁（需求 7、12，D-034）：分頁列出全部內容，可單句播放，或「依序播放」「跟讀」整個分頁。
-// 自由練習不寫入學習紀錄。
+// 自由練習不寫入學習紀錄。句子與對話我方句可以開全螢幕指讀卡（D-036）。
 import { DEFAULT_SHADOW_MULTIPLIER, practiceTabs, shadowGapMs } from '../engine/practice.js';
 import { state } from '../state.js';
 import { h, mount } from '../ui/dom.js';
 import { playButton, playToEnd, speedToggle, stop } from '../ui/player.js';
 import { rubyText } from '../ui/ruby.js';
+import { openShowCard } from '../ui/showcard.js';
 import { withTabBar } from '../ui/tabbar.js';
 import { signBoard, swatch } from '../ui/visual.js';
 
@@ -17,7 +18,9 @@ function entryRow(e, tabKey) {
     e.speaker ? h('p', { class: `speaker ${e.speaker}` }, speakerLabel(e)) : '',
     tabKey === 'signs' ? signBoard(e) : rubyText(e.text, { size: e.sub ? 'normal' : 'big' }),
     swatch(e.swatch),
-    h('div', { class: 'entry-foot' }, h('p', { class: 'zh' }, e.zh), playButton(e.audio, '▶')));
+    h('div', { class: 'entry-foot' }, h('p', { class: 'zh' }, e.zh),
+      e.showable ? h('button', { type: 'button', class: 'play show-btn', onclick: () => openShowCard(e) }, '🔍 放大') : '',
+      playButton(e.audio, '▶')));
 }
 
 /**
