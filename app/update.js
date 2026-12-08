@@ -4,6 +4,25 @@ import { h } from './ui/dom.js';
 // 只有使用者按了更新提示才重新載入（第一次安裝時 clients.claim() 也會觸發 controllerchange）
 let accepted = false;
 
+/**
+ * 目前畫面的版本號（D-037），向控制這個頁面的 Service Worker 詢問。
+ * 沒有 Service Worker 控制（第一次開、本機 file:）或舊版不支援詢問時回傳 null。
+ * @returns {Promise<string | null>}
+ */
+export function currentVersion() {
+  const controller = navigator.serviceWorker?.controller;
+  if (!controller) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    const channel = new MessageChannel();
+    const timer = setTimeout(() => resolve(null), 1000);
+    channel.port1.onmessage = (e) => {
+      clearTimeout(timer);
+      resolve(e.data);
+    };
+    controller.postMessage('GET_VERSION', [channel.port2]);
+  });
+}
+
 export function watchForUpdates() {
   if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
   navigator.serviceWorker.register('sw.js').then((reg) => {

@@ -1,10 +1,11 @@
-// 設定：新項目上限、時間上限、預計學完日期（需求 11）、跟讀留白倍數（需求 7）、備份入口
+// 設定：新項目上限、時間上限、預計學完日期（需求 11）、跟讀留白倍數（需求 7）、備份入口、版本號（D-037）
 import { localDate } from '../engine/dates.js';
 import { DEFAULT_SHADOW_MULTIPLIER, SHADOW_MULTIPLIERS } from '../engine/practice.js';
 import { projectFinishDate } from '../engine/projection.js';
 import { saveSettings, state } from '../state.js';
 import { h } from '../ui/dom.js';
 import { withTabBar } from '../ui/tabbar.js';
+import { currentVersion } from '../update.js';
 
 function projectionText() {
   const today = localDate();
@@ -45,6 +46,8 @@ function shadowField() {
 
 export function settingsScreen() {
   const projection = h('p', { class: 'projection' }, projectionText());
+  const version = h('p', { class: 'hint version' }, '版本 …');
+  currentVersion().then((v) => { version.textContent = `版本 ${v ?? '不明'}`; });
   const refresh = () => { projection.textContent = projectionText(); };
   return withTabBar('settings', h('main', { class: 'settings' },
     h('header', {}, h('h1', {}, '設定')),
@@ -53,5 +56,6 @@ export function settingsScreen() {
     h('p', { class: 'hint' }, '超過時間就不再加入新項目，到期的複習照樣全部做完。'),
     projection,
     shadowField(),
-    h('a', { class: 'big-button', href: '#/backup' }, '備份與還原')));
+    h('a', { class: 'big-button', href: '#/backup' }, '備份與還原'),
+    version));
 }

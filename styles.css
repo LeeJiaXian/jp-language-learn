@@ -221,3 +221,4 @@ body.showcard-open { overflow: hidden; }
 .showcard .ruby-line.big { font-size: 2.5rem; row-gap: .8rem; }
 .showcard .zh { font-size: 1rem; color: var(--muted); margin: 0; }
 .entry-foot .show-btn { white-space: nowrap; }
+.settings .version { text-align: center; margin-top: 1.5rem; }
