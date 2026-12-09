@@ -24,9 +24,9 @@ const app = document.getElementById('app');
 function render() {
   stop();
   const unitMatch = location.hash.match(/^#\/unit\/([a-z0-9-]+)$/);
-  if (unitMatch) return mount(app, unitScreen(unitMatch[1]));
-  const screen = ROUTES[location.hash] ?? homeScreen;
-  mount(app, screen());
+  if (unitMatch) mount(app, unitScreen(unitMatch[1]));
+  else mount(app, (ROUTES[location.hash] ?? homeScreen)());
+  window.scrollTo(0, 0); // 換頁一律從最上方開始，不沿用上一頁的捲動位置
 }
 
 async function start() {
