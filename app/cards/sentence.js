@@ -9,8 +9,10 @@ import { actionBar, barPlayButton, continueButton, speakQuestion } from './commo
 function grammarNotes(s) {
   const patterns = (s.grammar ?? []).map((id) => state.content.grammar.find((g) => g.id === id)).filter(Boolean);
   if (patterns.length === 0) return '';
-  return h('div', { class: 'grammar' }, patterns.map((g) => h('p', {},
-    h('span', { class: 'pattern', lang: 'ja' }, g.pattern), `　${g.zh}`)));
+  // D-041：句型下面加上用法說明（grammar.json 的 note）
+  return h('div', { class: 'grammar' }, patterns.map((g) => h('div', { class: 'grammar-item' },
+    h('p', {}, h('span', { class: 'pattern', lang: 'ja' }, g.pattern), `　${g.zh}`),
+    g.note ? h('p', { class: 'grammar-note' }, g.note) : '')));
 }
 
 /** 對話的上一句（對方說的） */
@@ -19,7 +21,7 @@ function previousLine(item) {
   const who = item.prev.speaker === 'me' ? '你' : '對方';
   return h('div', { class: 'prev' },
     h('p', { class: 'tag' }, `${item.dialogue.title}・${who}：`),
-    rubyText(item.prev.text),
+    rubyText(item.prev.text, { links: item.prev.links }),
     h('p', { class: 'zh' }, item.prev.zh),
     playButton(item.prev.audio, '▶'));
 }
@@ -32,7 +34,7 @@ function makeSpeakCard(tagIntro) {
       return h('div', { class: 'card' },
         h('p', { class: 'tag' }, tagIntro),
         previousLine(item),
-        h('div', { class: 'jp' }, rubyText(s.text, { size: 'big' })),
+        h('div', { class: 'jp' }, rubyText(s.text, { size: 'big', links: s.links })),
         h('p', { class: 'zh big' }, s.zh),
         grammarNotes(s),
         actionBar(barPlayButton(s.audio), continueButton(() => done(), '知道了')));
@@ -46,7 +48,7 @@ function makeSpeakCard(tagIntro) {
         previousLine(item),
         speakQuestion({
           prompt: h('div', {}, h('p', { class: 'tag' }, '用日文說：'), h('p', { class: 'zh big' }, s.zh)),
-          answer: () => h('div', {}, h('div', { class: 'jp' }, rubyText(s.text, { size: 'big' })), grammarNotes(s)),
+          answer: () => h('div', {}, h('div', { class: 'jp' }, rubyText(s.text, { size: 'big', links: s.links })), grammarNotes(s)),
           audio: s.audio,
           bar,
         }, done),

@@ -85,6 +85,8 @@ button, .big-button {
 .details { display: flex; flex-direction: column; gap: .7rem; width: 100%; }
 .grammar p { margin: .2rem 0; font-size: .9rem; color: var(--muted); }
 .grammar .pattern { color: var(--ink); }
+.grammar-item + .grammar-item { margin-top: .4rem; }
+.grammar p.grammar-note { color: var(--ink); line-height: 1.5; }
 .play { font-size: .95rem; padding: .5rem .9rem; }
 .kana-big { font-size: 5rem; line-height: 1.1; }
 .kana-example .label { font-size: 1rem; color: var(--muted); }
@@ -121,6 +123,10 @@ button, .big-button {
 .ruby-line .seg.kanji .roma { justify-content: center; }
 .ruby-line { font-size: 1.5rem; }
 .ruby-line.big { font-size: 2.2rem; }
+/* 單字點讀（D-041）：底線畫在本文和羅馬拼音之間；包裝本身不佔版面，換行照舊 */
+.ruby-line .word { display: contents; cursor: pointer; }
+.ruby-line .word .base { box-shadow: inset 0 -.09em 0 var(--brand); }
+.ruby-line .word.tapped .base { background: #1e3a5f22; }
 
 /* 設定、備份 */
 .settings header, .backup header { display: flex; align-items: baseline; gap: 1rem; }

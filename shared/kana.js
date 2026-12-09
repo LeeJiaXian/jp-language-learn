@@ -141,6 +141,24 @@ export function parseRuby(text, index) {
   return { segments, morae, errors };
 }
 
+/**
+ * 單字點讀（D-041）的比對單位，依畫面上的順序：漢字一段（連讀音一起）、一拍假名、一個標點各算一個。
+ * 假名用 kanaId，所以助詞讀音 ^は 和一般的 は 不會互相比對到。畫面（app/ui/ruby.js）照同樣順序編號。
+ * @returns {string[]}
+ */
+export function atomKeys(parsed) {
+  return parsed.segments.flatMap((s) => {
+    if (s.type === 'ruby') return [`{${s.surface}|${s.reading}}`];
+    if (s.type === 'punct') return [s.surface];
+    return s.morae.map((m) => m.kanaId);
+  });
+}
+
+/** 和 atomKeys 同順序的顯示文字（報告用） */
+export function atomSurfaces(parsed) {
+  return parsed.segments.flatMap((s) => (s.type === 'kana' ? s.morae.map((m) => m.kana) : [s.surface]));
+}
+
 /** 去掉標記後的表面文字（漢字照原樣），用於語音合成與原文比對 */
 export function plainText(text) {
   return text.replace(/\{([^|{}]*)\|[^{}]*\}/g, '$1').replace(/\^/g, '');

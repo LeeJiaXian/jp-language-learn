@@ -12,7 +12,7 @@ function details(v) {
     swatch(v.swatch),
     h('p', { class: 'context' }, v.context),
     ...v.examples.map((ex) => h('div', { class: 'example' },
-      rubyText(ex.text),
+      rubyText(ex.text, { links: ex.links }),
       h('p', { class: 'zh' }, ex.zh),
       playButton(ex.audio, '▶ 例句'))));
 }
