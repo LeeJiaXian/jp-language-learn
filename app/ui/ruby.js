@@ -31,7 +31,7 @@ function wordLink(children, audio) {
  */
 function glossWord(children, word, audio, sentenceNote) {
   const el = h('span', {
-    class: audio ? 'gloss has-audio' : 'gloss', role: 'button', tabindex: '0', 'data-w': word.w,
+    class: audio ? 'gloss has-audio' : 'gloss', role: 'button', tabindex: '0', 'data-w': word.w, 'data-audio': audio,
     onclick: (ev) => {
       ev.stopPropagation();
       if (audio) play(audio);

@@ -76,9 +76,11 @@ function fillRomaji(morae, index, errors) {
 
 /**
  * 解析讀音簡寫。
+ * @param {{romaji?: boolean}} [opts] romaji: false＝不推算羅馬拼音（逐詞說明的詞是句子的片段，
+ *   例如「撮っ」的 っ 要看下一個詞才知道怎麼唸，D-042）
  * @returns {{ segments: Array<{type:'ruby'|'kana'|'punct', surface:string, reading?:string, morae:Array}>, morae: Array<{kanaId,kana,romaji}>, errors: string[] }}
  */
-export function parseRuby(text, index) {
+export function parseRuby(text, index, { romaji = true } = {}) {
   const segments = [];
   const errors = [];
   if (typeof text !== 'string' || text.length === 0) {
@@ -136,7 +138,7 @@ export function parseRuby(text, index) {
   const morae = segments.flatMap((s) => s.morae);
   if (errors.length === 0) {
     if (morae.length === 0) errors.push('沒有任何假名');
-    else fillRomaji(morae, index, errors);
+    else if (romaji) fillRomaji(morae, index, errors);
   }
   return { segments, morae, errors };
 }
