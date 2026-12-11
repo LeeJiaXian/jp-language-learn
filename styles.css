@@ -127,6 +127,31 @@ button, .big-button {
 .ruby-line .word { display: contents; cursor: pointer; }
 .ruby-line .word .base { box-shadow: inset 0 -.09em 0 var(--brand); }
 .ruby-line .word.tapped .base { background: #1e3a5f22; }
+/* 逐詞說明（D-042）：一個詞一格，詞之間留一點空隙；虛線＝點了看說明，實線＝已學過、點了也會播放 */
+.ruby-line .gloss { display: inline-flex; align-items: flex-end; margin-right: .14em; cursor: pointer; border-radius: .2em; }
+.ruby-line .gloss .base { text-decoration: underline dotted var(--muted); text-decoration-thickness: .06em; text-underline-offset: .2em; }
+.ruby-line .gloss.has-audio .base { text-decoration-style: solid; text-decoration-color: var(--brand); }
+.ruby-line .gloss.selected { background: #1e3a5f22; }
+
+/* 詞的說明框（D-042）：從底部滑出，按鈕在最下面（單手操作） */
+body.wordsheet-open { padding-bottom: 60vh; }
+.wordsheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 7; max-height: 60vh; overflow-y: auto;
+  display: flex; flex-direction: column; gap: .8rem;
+  padding: 1rem 1rem calc(.8rem + env(safe-area-inset-bottom));
+  background: var(--card); border-top: 1px solid var(--line); border-radius: 1rem 1rem 0 0;
+  box-shadow: 0 -.3rem 1.2rem #0002; animation: wordsheet-in .15s ease-out;
+}
+@keyframes wordsheet-in { from { transform: translateY(100%); } }
+@media (min-width: 40rem) { .wordsheet { left: 50%; right: auto; width: 34rem; transform: translateX(-50%); } @keyframes wordsheet-in { from { transform: translate(-50%, 100%); } } }
+.wordsheet-body { display: flex; flex-direction: column; gap: .5rem; }
+.wordsheet-head { display: flex; align-items: flex-end; flex-wrap: wrap; gap: .4rem 1rem; }
+.wordsheet-head .zh { margin: 0; }
+.wordsheet .here, .wordsheet .note, .wordsheet .sentence-note { margin: 0; line-height: 1.6; }
+.wordsheet .note { color: var(--muted); }
+.wordsheet .sentence-note { border-top: 1px dashed var(--line); padding-top: .5rem; }
+.wordsheet-actions { display: flex; gap: .6rem; }
+.wordsheet-actions > * { flex: 1 1 0; min-height: 3.2rem; font-size: 1.1rem; margin: 0; }
 
 /* 設定、備份 */
 .settings header, .backup header { display: flex; align-items: baseline; gap: 1rem; }

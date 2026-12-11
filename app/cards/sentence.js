@@ -21,7 +21,7 @@ function previousLine(item) {
   const who = item.prev.speaker === 'me' ? '你' : '對方';
   return h('div', { class: 'prev' },
     h('p', { class: 'tag' }, `${item.dialogue.title}・${who}：`),
-    rubyText(item.prev.text, { links: item.prev.links }),
+    rubyText(item.prev.text, { links: item.prev.links, words: item.prev.words, note: item.prev.note }),
     h('p', { class: 'zh' }, item.prev.zh),
     playButton(item.prev.audio, '▶'));
 }
@@ -34,7 +34,7 @@ function makeSpeakCard(tagIntro) {
       return h('div', { class: 'card' },
         h('p', { class: 'tag' }, tagIntro),
         previousLine(item),
-        h('div', { class: 'jp' }, rubyText(s.text, { size: 'big', links: s.links })),
+        h('div', { class: 'jp' }, rubyText(s.text, { size: 'big', links: s.links, words: s.words, note: s.note })),
         h('p', { class: 'zh big' }, s.zh),
         grammarNotes(s),
         actionBar(barPlayButton(s.audio), continueButton(() => done(), '知道了')));
@@ -48,7 +48,7 @@ function makeSpeakCard(tagIntro) {
         previousLine(item),
         speakQuestion({
           prompt: h('div', {}, h('p', { class: 'tag' }, '用日文說：'), h('p', { class: 'zh big' }, s.zh)),
-          answer: () => h('div', {}, h('div', { class: 'jp' }, rubyText(s.text, { size: 'big', links: s.links })), grammarNotes(s)),
+          answer: () => h('div', {}, h('div', { class: 'jp' }, rubyText(s.text, { size: 'big', links: s.links, words: s.words, note: s.note })), grammarNotes(s)),
           audio: s.audio,
           bar,
         }, done),

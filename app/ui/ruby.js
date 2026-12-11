@@ -4,6 +4,7 @@ import { buildDisplay } from '../engine/display.js';
 import { isKanaMastered, state } from '../state.js';
 import { h } from './dom.js';
 import { play } from './player.js';
+import { openWordSheet } from './wordsheet.js';
 
 const romaCell = (m) => h('span', { class: m.show ? 'cell' : 'cell hidden' }, m.romaji || '·');
 
@@ -25,11 +26,43 @@ function wordLink(children, audio) {
 }
 
 /**
- * @param {string} text 讀音簡寫
- * @param {{size?: 'big' | 'normal', links?: Array<{from: number, to: number, audio: string}>}} [opts]
- *   links：建置時算好的單字點讀位置（content-tools/lib/links.js）；省略就不畫線
+ * 逐詞說明（D-042）：一個詞包成一格（換行只發生在詞與詞之間），點了打開底部說明框；
+ * 已學過的單字（有 D-041 的音檔）同時播放。不寫學習紀錄。
  */
-export function rubyText(text, { size = 'normal', links = [] } = {}) {
+function glossWord(children, word, audio, sentenceNote) {
+  const el = h('span', {
+    class: audio ? 'gloss has-audio' : 'gloss', role: 'button', tabindex: '0', 'data-w': word.w,
+    onclick: (ev) => {
+      ev.stopPropagation();
+      if (audio) play(audio);
+      openWordSheet(el, word, { audio, sentenceNote });
+    },
+  }, children);
+  return el;
+}
+
+/** 照 ranges 把 atoms 包起來；位置和內容對不上的那一段不包 */
+function wrapRanges(atoms, ranges, wrap) {
+  const children = [];
+  let i = 0;
+  for (const r of [...ranges].sort((a, b) => a.from - b.from)) {
+    if (r.from < i || r.to > atoms.length) continue;
+    children.push(...atoms.slice(i, r.from), wrap(atoms.slice(r.from, r.to), r));
+    i = r.to;
+  }
+  children.push(...atoms.slice(i));
+  return children;
+}
+
+/**
+ * @param {string} text 讀音簡寫
+ * @param {{size?: 'big' | 'normal', links?: Array<{from: number, to: number, audio: string}>,
+ *   words?: Array<{from: number, to: number, w: string, here?: string}>, note?: string}} [opts]
+ *   links：建置時算好的單字點讀位置（content-tools/lib/links.js）；省略就不畫線
+ *   words：逐詞說明的切詞位置（content-tools/lib/words.js，D-042）；有的話以詞為單位，取代 links 的底線
+ *   note：整句的補充說明，點任何一個詞都會顯示
+ */
+export function rubyText(text, { size = 'normal', links = [], words, note } = {}) {
   const display = buildDisplay(text, state.kanaIndex, isKanaMastered);
   const hasFuri = display.segments.some((s) => s.type === 'ruby');
   const classes = ['ruby-line', size, hasFuri ? 'has-furi' : '', display.showRomaji ? '' : 'no-romaji'];
@@ -49,13 +82,13 @@ export function rubyText(text, { size = 'normal', links = [] } = {}) {
       h('span', { class: 'base' }, m.kana),
       h('span', { class: 'roma' }, romaCell(m))));
   });
-  const children = [];
-  let i = 0;
-  for (const link of [...links].sort((a, b) => a.from - b.from)) {
-    if (link.from < i || link.to > atoms.length) continue; // 內容和位置對不上就不畫線
-    children.push(...atoms.slice(i, link.from), wordLink(atoms.slice(link.from, link.to), link.audio));
-    i = link.to;
+  let children;
+  if (words?.length) {
+    // 驗證保證每條底線都剛好是一個詞（D-042），用位置找出這個詞的音檔
+    const audioAt = new Map(links.map((l) => [`${l.from}-${l.to}`, l.audio]));
+    children = wrapRanges(atoms, words, (inner, w) => glossWord(inner, w, audioAt.get(`${w.from}-${w.to}`), note));
+  } else {
+    children = wrapRanges(atoms, links, (inner, l) => wordLink(inner, l.audio));
   }
-  children.push(...atoms.slice(i));
   return h('span', { class: classes.filter(Boolean).join(' '), lang: 'ja' }, children);
 }

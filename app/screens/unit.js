@@ -16,7 +16,7 @@ function entryRow(e, tabKey) {
   return h('div', { class: e.sub ? 'entry sub' : 'entry' },
     e.heading ? h('p', { class: 'tag' }, e.heading) : '',
     e.speaker ? h('p', { class: `speaker ${e.speaker}` }, speakerLabel(e)) : '',
-    tabKey === 'signs' ? signBoard(e) : rubyText(e.text, { size: e.sub ? 'normal' : 'big', links: e.links }),
+    tabKey === 'signs' ? signBoard(e) : rubyText(e.text, { size: e.sub ? 'normal' : 'big', links: e.links, words: e.words, note: e.note }),
     swatch(e.swatch),
     h('div', { class: 'entry-foot' }, h('p', { class: 'zh' }, e.zh),
       e.showable ? h('button', { type: 'button', class: 'play show-btn', onclick: () => openShowCard(e) }, '🔍 放大') : '',
